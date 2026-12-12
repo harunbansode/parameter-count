@@ -92,6 +92,7 @@ ${robots ? `<meta name="robots" content="${robots}">\n` : ""}<meta property="og:
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(abs("/og.png"))}">
 <meta name="theme-color" content="#0A0E19">
+<meta name="google-site-verification" content="hf2TcV96O7rGlqJBdnheFS1ohaK6Cfr5xp9TSbVKEU8">
 <link rel="icon" href="${u("/favicon.svg")}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${u("/apple-touch-icon.png")}">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${u("/rss.xml")}">
