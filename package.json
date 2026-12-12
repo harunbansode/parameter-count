@@ -1,0 +1,15 @@
+{
+  "name": "parameter-count",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "new": "node new-post.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "11.10.0",
+    "marked": "12.0.2",
+    "marked-highlight": "2.1.4"
+  }
+}
