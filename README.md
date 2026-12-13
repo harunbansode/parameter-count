@@ -64,11 +64,21 @@ A ready-made workflow is in `.github/workflows/deploy.yml`.
 
 Add the domain in your host's dashboard, follow its DNS instructions, then change `siteUrl` to the new address, clear `basePath` if you set one, and push.
 
+## Write in the browser (no terminal)
+
+After deploying, open `/admin/` on your site (for example `https://parameter-count.vercel.app/admin/`) and sign in with a GitHub personal access token:
+
+1. GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
+2. Repository access: only `parameter-count`. Permissions: Contents set to Read and write.
+3. Paste the token on the `/admin/` sign-in screen.
+
+Click **New Post**, fill in the title, date, tags and summary, write the body, and turn **Draft** off when it is ready. **Save** commits the post to GitHub and Vercel publishes it in about a minute. Treat the token like a password. The editor settings live in `static/admin/config.yml`; if you rename the repository, update `repo` there.
+
 ## Folders
 
 - `posts/` your articles in Markdown
 - `content/about.md` the About page
 - `assets/` styles and the small script for theme and search
-- `static/` copied to the site root as is: favicon, social image, and anything else you add (for example a `CNAME` file)
+- `static/` copied to the site root as is: favicon, social image, the `admin/` editor, and anything else you add (for example a `CNAME` file)
 - `tools/make-images.py` regenerates the social image and touch icon (needs Python with Playwright)
 - `dist/` generated output; do not edit by hand

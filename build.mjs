@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { markedHighlight } from "marked-highlight";
 import hljs from "highlight.js";
+import YAML from "yaml";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(root, "dist");
@@ -37,20 +38,48 @@ marked.use({
   },
 });
 
-function parseFile(src, file) {
-  src = src.replace(/\r\n/g, "\n");
-  const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) throw new Error(`${file}: missing front matter (--- block at the top)`);
+// Simple "key: value" reader, used when the header is not strict YAML
+// (for example a title that contains a colon and is not in quotes).
+function simpleMeta(text) {
   const meta = {};
-  for (const line of m[1].split("\n")) {
+  for (const line of text.split("\n")) {
     if (!line.trim()) continue;
     const i = line.indexOf(":");
     if (i < 0) continue;
     const key = line.slice(0, i).trim();
     const val = line.slice(i + 1).trim();
-    if (val.startsWith("[") && val.endsWith("]")) meta[key] = val.slice(1, -1).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (val.startsWith("[") && val.endsWith("]")) meta[key] = val.slice(1, -1).split(",").map((s) => s.trim()).filter(Boolean);
     else meta[key] = val.replace(/^["']|["']$/g, "");
   }
+  return meta;
+}
+
+function parseFile(src, file) {
+  src = src.replace(/\r\n/g, "\n");
+  const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) throw new Error(`${file}: missing front matter (--- block at the top)`);
+  let raw;
+  try {
+    raw = YAML.parse(m[1]);
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("not a mapping");
+  } catch (e) {
+    raw = simpleMeta(m[1]);
+  }
+  const meta = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === "tags") {
+      const list = Array.isArray(v) ? v : String(v ?? "").split(",");
+      meta.tags = list.map((s) => String(s).trim().toLowerCase()).filter(Boolean);
+    } else if (k === "draft") {
+      meta.draft = v === true || String(v).trim().toLowerCase() === "true" ? "true" : "false";
+    } else if (v instanceof Date) {
+      meta[k] = v.toISOString().slice(0, 10);
+    } else {
+      meta[k] = v == null ? "" : String(v);
+    }
+  }
+  if (meta.date) meta.date = meta.date.slice(0, 10);
+  if (meta.updated) meta.updated = meta.updated.slice(0, 10);
   return { meta, body: m[2] };
 }
 
@@ -249,7 +278,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map((x) => `  <url><loc>${esc(x.loc)}</loc>${x.lastmod ? `<lastmod>${x.lastmod}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `);
-write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${abs("/sitemap.xml")}\n`);
+write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${abs("/sitemap.xml")}\n`);
 
 console.log(`Built ${posts.length} posts, ${tagList.length} tag pages into dist/`);
 if (siteUrl === "https://example.com") console.log("Reminder: set siteUrl in site.config.json to your real address before deploying.");

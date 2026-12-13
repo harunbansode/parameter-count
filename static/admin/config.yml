@@ -1,0 +1,47 @@
+# Editor settings. Sign in at /admin/ with a GitHub personal access token.
+backend:
+  name: github
+  repo: harunbansode/parameter-count
+  branch: main
+
+site_url: https://parameter-count.vercel.app
+display_url: https://parameter-count.vercel.app
+
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    folder: posts
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{date}})"
+    sortable_fields: [date, title]
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Date
+        name: date
+        widget: datetime
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        hint: The publish date shown on the post.
+      - label: Tags
+        name: tags
+        widget: list
+        default: ["llm"]
+        hint: Short lowercase topics such as llm, agents, evals. Press Enter after each one.
+      - label: Summary
+        name: excerpt
+        widget: text
+        hint: One or two sentences, around 120 to 160 characters. Shown on the home page and in Google results.
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: true
+        hint: Turn this off when the post is ready to go live.
+      - { label: Body, name: body, widget: markdown }
